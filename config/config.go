@@ -97,17 +97,21 @@ func SetIdleRate(rate uint32) {
 	atomic.StoreUint32(&idleRate, rate)
 }
 
-var defaultProxyDialer atomic.Value
+var defaultProxyDialer atomic.Pointer[string]
 
 func SetDefaultProxy(s string) error {
-	defaultProxyDialer.Store(s)
+	defaultProxyDialer.Store(&s)
 	return nil
 }
 
 // DefaultProxy specifies the proxy through which we make both BitTorrent
 // and tracker connections.  The DHT does not honour the proxy.
 func DefaultProxy() string {
-	return defaultProxyDialer.Load().(string)
+	s := defaultProxyDialer.Load()
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 type DhtMode int
